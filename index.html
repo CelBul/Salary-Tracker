@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sweldo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Sweldo Tracker</title>
+<style>
+:root{--bg:#eef1f7;--panel:#fff;--ink:#0b1f4b;--mut:#566382;--line:#d9dfec;--band:#0b1f4b;--bandmut:#a9b6d6;--mag:#e0115f;--blue:#3b5bab;--teal:#1f9e8f;--good:#0f7a4a;--warn:#b43a10;--soft:#fde3ec}
+@media (prefers-color-scheme:dark){:root{--bg:#070f26;--panel:#0f1a3a;--ink:#e7ecf8;--mut:#9aa8c8;--line:#1f2c52;--good:#4fd391;--warn:#ff9a6b;--soft:#3a0f24;--blue:#6f8fe0}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.top{background:var(--band);color:#f3f6ff;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:24px;margin:0 0 10px;font-weight:800}
+h2{font-size:17px;margin:0 0 10px}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;background:transparent;color:var(--bandmut);border:0;border-bottom:3px solid transparent;font:inherit;font-weight:700;padding:10px 4px;cursor:pointer}
+.tab[aria-selected=true]{color:#fff;border-color:var(--mag)}
+main{padding:16px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hero{background:var(--band);color:#f3f6ff;border-radius:16px;padding:16px;margin-bottom:14px}
+.lbl{font-size:13px;color:var(--bandmut)}
+.big{font-size:clamp(40px,12vw,64px);font-weight:800;line-height:1.05;color:#ff4f8f}
+.big.w{color:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kp div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+.kp b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp span{font-size:12px;color:var(--bandmut)}
+.note{font-size:13px;color:var(--bandmut);margin-top:8px}
+form{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;width:100%;-webkit-appearance:none;appearance:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:10px;padding:4px}
+.seg button{border:0;border-radius:8px;font:inherit;font-weight:700;padding:9px;background:transparent;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--mag);color:#fff}
+.seg button.in[aria-pressed=true]{background:var(--teal)}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;cursor:pointer;padding:0 14px}
+.go{background:var(--mag);color:#fff}
+.gh{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pv{font-size:14px;color:var(--mut)}.pv b{color:var(--ink)}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.split{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:6px 0}
+.meter{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--mag)}
+.bar{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar .t{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--mag)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.sm{min-height:32px;padding:0 9px;font-size:12px}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.item small{display:block;color:var(--mut);font-size:12px}
+.in-c{color:var(--teal)}.out-c{color:var(--mag)}
+.mbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mbar span{font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:14px;font-size:14px}
+.msg{background:var(--soft);border-radius:9px;padding:9px 12px;font-size:14px}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:4px 12px;font-size:14px;margin:6px 0}dt{font-weight:600}dd{margin:0;color:var(--mut)}
+@media(max-width:560px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.set{grid-template-columns:1fr}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Sweldo Tracker</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-pay" role="tab" aria-selected="true">Payroll savings</button>
+    <button class="tab" id="tab-exp" role="tab" aria-selected="false">Daily expenses</button>
+    <button class="tab" id="tab-set" role="tab" aria-selected="false">Backup</button>
+  </div>
+</div></header>
+<main><div class="wrap">
+
+<!-- PAYROLL -->
+<section id="v-pay">
+  <div class="hero">
+    <div class="lbl">Overall savings rate</div>
+    <div class="big" id="pRate">–</div>
+    <div class="note" id="pNote">Log your first payroll below.</div>
+    <div class="kp">
+      <div><span>Total received</span><b id="pR">–</b></div>
+      <div><span>Total expenses</span><b id="pE">–</b></div>
+      <div><span>Total savings</span><b id="pS">–</b></div>
+      <div><span>Expense rate</span><b id="pER">–</b></div>
+      <div><span>Savings ÷ expenses</span><b id="pSE">–</b></div>
+      <div><span>Avg monthly expenses</span><b id="pAvg">–</b></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 id="pfT">Log this payroll</h2>
+    <form id="pf" autocomplete="off">
+      <label>Payroll date<input id="pd" type="date" required></label>
+      <div class="row"><label>Total money received so far (₱)<input id="pr" type="number" inputmode="decimal" step="0.01" min="0" required></label><label>Total current money (₱)<input id="pb" type="number" inputmode="decimal" step="0.01" min="0" required></label></div>
+      <label>Total expenses so far (₱), calculated<input id="px" type="text" readonly tabindex="-1" placeholder="Fills in automatically" style="font-weight:700;opacity:.9"></label>
+      <p class="pv" style="margin:0">Received so far = all payroll + initial money + all bank interest. Current money = wallet + all bank balances (interest included). The app works out each period for you.</p>
+      <label>Note (optional)<input id="pn" maxlength="80" placeholder="e.g. Opening balance, 13th month pay"></label>
+      <div class="pv" id="ppv">Saved this payroll: <b>–</b></div>
+      <div class="btns"><button class="go" type="submit" id="psave">Save payroll</button><button class="gh" type="button" id="pcancel" hidden>Cancel edit</button></div>
+    </form>
+  </div>
+  <div class="panel"><h2>Total savings</h2><div class="fig"><svg id="c1"></svg></div></div>
+  <div class="panel"><h2>Savings rate</h2><div class="fig"><svg id="c2"></svg></div></div>
+  <div class="panel"><h2>Expenses vs savings</h2><div class="split" id="split"></div><div class="pv" id="splitT"></div><div class="fig" style="margin-top:10px"><svg id="c3"></svg></div></div>
+  <div class="panel"><h2>Money received</h2><div class="pv" id="recT"></div><div class="fig"><svg id="c4"></svg></div></div>
+  <div class="panel">
+    <h2>Emergency fund</h2>
+    <div class="set">
+      <div><div class="pv">3-month target</div><b class="num" id="t3">–</b><div class="meter"><i id="m3"></i></div><div class="pv" id="n3"></div></div>
+      <div><div class="pv">6-month target</div><b class="num" id="t6">–</b><div class="meter"><i id="m6"></i></div><div class="pv" id="n6"></div></div>
+      <div><label>Savings goal (%)<input id="goal" type="number" min="0" max="100" step="1"></label><label style="margin-top:8px">Average monthly salary (₱)<input id="sal" type="number" min="0" step="0.01"></label><label style="margin-top:8px">Start date (hired)<input id="start" type="date"></label></div>
+    </div>
+    <p class="pv" id="salN"></p>
+  </div>
+  <div class="panel">
+    <h2>Payroll history</h2>
+    <div class="scroll"><table><thead><tr><th>Payroll</th><th>Received</th><th>Expenses</th><th>Saved</th><th>Rate</th><th>Total received</th><th>Total expenses</th><th>Total money</th><th>Overall rate</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+    <details><summary>How each number is calculated</summary><dl>
+      <dt>You enter</dt><dd>Total money received so far (payroll + initial money + interest) and total current money (wallet + banks)</dd>
+      <dt>Total expenses</dt><dd>Total received − Total current money</dd>
+      <dt>Received this period</dt><dd>This total received − previous total received</dd>
+      <dt>Expenses this period</dt><dd>This total expenses − previous total expenses</dd>
+      <dt>Saved this period</dt><dd>This total money − previous total money</dd>
+      <dt>Rate</dt><dd>Saved ÷ Money received</dd>
+      <dt>Total savings</dt><dd>Total received − Total expenses</dd>
+      <dt>Overall savings rate</dt><dd>Total savings ÷ Total received</dd>
+      <dt>Expense rate</dt><dd>Total expenses ÷ Total received</dd>
+      <dt>Savings ÷ expenses</dt><dd>Pesos saved for every ₱1 spent</dd>
+      <dt>Avg monthly expenses</dt><dd>Total expenses ÷ months since start date</dd>
+      <dt>Emergency fund</dt><dd>Avg monthly expenses × 3 and × 6</dd>
+    </dl></details>
+  </div>
+</section>
+
+<!-- DAILY -->
+<section id="v-exp" hidden>
+  <div class="mbar"><button class="gh" id="mprev" aria-label="Previous month">‹</button><span id="mlab"></span><button class="gh" id="mnext" aria-label="Next month">›</button></div>
+  <div class="hero">
+    <div class="lbl">Remaining this month</div>
+    <div class="big w" id="eRem">₱0.00</div>
+    <div class="kp" style="grid-template-columns:1fr 1fr"><div><span>Money in</span><b id="eIn">₱0.00</b></div><div><span>Spent</span><b id="eOut">₱0.00</b></div></div>
+    <div class="meter" style="background:rgba(255,255,255,.15)"><i id="eMet"></i></div>
+    <div class="note" id="eNote"></div>
+  </div>
+  <div class="panel">
+    <h2>Add entry</h2>
+    <form id="ef" autocomplete="off">
+      <div class="seg"><button type="button" id="tOut" aria-pressed="true">Expense</button><button type="button" class="in" id="tIn" aria-pressed="false">Income</button></div>
+      <div class="row"><label>Amount (₱)<input id="ea" type="number" inputmode="decimal" step="0.01" min="0.01" required></label><label>Date<input id="ed" type="date" required></label></div>
+      <div class="row"><label>Category<select id="ec"></select></label><label>Note<input id="en" maxlength="80"></label></div>
+      <button class="go" type="submit" id="esave">Add expense</button>
+    </form>
+  </div>
+  <div class="panel"><h2>Where your money went</h2><div id="ecat"></div></div>
+  <div class="panel"><h2>Entries</h2><div id="elist"></div></div>
+</section>
+
+<!-- BACKUP -->
+<section id="v-set" hidden>
+  <div class="panel">
+    <h2>Backup and restore</h2>
+    <p class="pv">Your entries are saved in this browser on this device only. Download a backup now and then, and after updating your phone, so you never lose them. Restore loads a backup file on any phone or computer.</p>
+    <div class="btns"><button class="go" id="bk">Download backup</button><label class="gh" style="display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;min-height:44px;cursor:pointer">Restore from file<input id="rs" type="file" accept="application/json,.json" hidden></label></div>
+    <p class="msg" id="bmsg" hidden></p>
+  </div>
+  <div class="panel">
+    <h2>Tip for iPhone</h2>
+    <p class="pv">Open this site in Safari, tap Share → Add to Home Screen. It then opens like an app, and iOS keeps its saved data.</p>
+  </div>
+</section>
+
+</div></main>
+<script>
+{
+const KEY='sweldo-tracker-v1';
+const $=id=>document.getElementById(id);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CATS={out:['Food','Rent','Transport','Bills & utilities','Load & internet','Health & fitness','Personal','Family support','Others'],in:['Salary','Bonus','Side income','Other income']};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>iso(new Date());
+const peso=n=>'₱'+(n<0?'-':'')+Math.abs(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>isFinite(n)?(n*100).toFixed(2)+'%':'–';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=s=>{const[y,m,d]=s.split('-').map(Number);return `${MN[m-1]} ${d}, ${y}`};
+const lab=s=>{const[,m,d]=s.split('-').map(Number);return `${MN[m-1]} ${d}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function nextPayday(){const t=new Date(),d=t.getDate();if(d<=5)t.setDate(5);else if(d<=20)t.setDate(20);else t.setMonth(t.getMonth()+1,5);return iso(t)}
+
+let S={payrolls:[],entries:[],settings:{goal:0.2,salary:0,start:iso(new Date())}};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S={...S,...p,settings:{...S.settings,...(p.settings||{})}}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alertMsg('Could not save on this device. Download a backup.')}}
+function _m(){}
+function alertMsg(t){const m=$('bmsg');m.hidden=!t;m.textContent=t||''}
+
+// tabs
+const views={pay:'v-pay',exp:'v-exp',set:'v-set'};
+function show(v){for(const k in views){$(views[k]).hidden=k!==v;$('tab-'+k).setAttribute('aria-selected',k===v)}try{localStorage.setItem(KEY+'-tab',v)}catch(e){}renderAll()}
+for(const k in views)$('tab-'+k).onclick=()=>show(k);
+
+// ---------- payroll ----------
+let editId=null;
+function migrate(){let R=0,E=0;const s=[...S.payrolls].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);for(const p of s){if(p.totR==null){R+=Number(p.received)||0;E+=Number(p.expenses)||0;p.totR=Math.round(R*100)/100;p.totS=p.balance!=null?p.balance:Math.round((R-E)*100)/100}else{R=p.totR;E=p.totR-p.totS}}}
+function comp(){const s=[...S.payrolls].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);let pR=0,pS=0,pE=0;return s.map(x=>{const R=x.totR,Sv=x.totS,E=R-Sv,received=R-pR,expenses=E-pE,saved=Sv-pS,o={...x,received,expenses,saved,rate:received?saved/received:NaN,R,E,S:Sv,orate:R?Sv/R:NaN};pR=R;pS=Sv;pE=E;return o})}
+function prevRow(date){return [...S.payrolls].filter(p=>p.id!==editId&&p.date<=date).sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created).pop()}
+function resetPF(){editId=null;$('pfT').textContent='Log this payroll';$('psave').textContent='Save payroll';$('pcancel').hidden=true;$('pd').value=nextPayday();const c=comp(),l=c[c.length-1];$('pr').value='';$('pb').value='';$('pr').placeholder=l?'Last: '+peso(l.R):'e.g. 50000.00';$('pb').placeholder=l?'Last: '+peso(l.S):'e.g. 20000.00';$('pn').value='';ppv()}
+function ppv(){const R=parseFloat($('pr').value),Sv=parseFloat($('pb').value);if(!isFinite(R)||!isFinite(Sv)){$('ppv').innerHTML='This period: <b>–</b>';$('px').value='';return}$('px').value=peso(R-Sv);const p=prevRow($('pd').value),pR=p?p.totR:0,pS=p?p.totS:0,rec=R-pR,exp=(R-Sv)-(pR-pS),sav=Sv-pS;$('ppv').innerHTML=`This period: received <b>${esc(peso(rec))}</b> · expenses <b>${esc(peso(exp))}</b> · saved <b>${esc(peso(sav))}</b><br>Overall: expenses <b>${esc(peso(R-Sv))}</b> · savings rate <b>${esc(R?pct(Sv/R):'–')}</b>`}
+$('pr').oninput=ppv;$('pb').oninput=ppv;$('pd').onchange=ppv;$('pcancel').onclick=resetPF;
+$('pf').onsubmit=ev=>{ev.preventDefault();const R=Math.round(parseFloat($('pr').value)*100)/100,Sv=Math.round(parseFloat($('pb').value)*100)/100;if(!(R>=0)||!(Sv>=0))return;
+  const d={date:$('pd').value,totR:R,totS:Sv,note:$('pn').value.trim()};
+  if(editId){const i=S.payrolls.findIndex(x=>x.id===editId);if(i>-1)S.payrolls[i]={id:S.payrolls[i].id,created:S.payrolls[i].created,...d}}else S.payrolls.push({id:uid(),created:Date.now(),...d});
+  save();resetPF();renderPay()};
+$('ptb').onclick=ev=>{const ed=ev.target.closest('[data-ed]'),del=ev.target.closest('[data-del]');
+  if(ed){const x=S.payrolls.find(p=>p.id===ed.dataset.ed);if(!x)return;editId=x.id;$('pd').value=x.date;$('pr').value=x.totR;$('pb').value=x.totS;$('pn').value=x.note||'';$('pfT').textContent='Edit payroll';$('psave').textContent='Save changes';$('pcancel').hidden=false;ppv();$('pf').scrollIntoView({behavior:'smooth'})}
+  if(del){if(del.dataset.sure!=='1'){del.dataset.sure='1';del.textContent='Confirm';del.className='go sm';setTimeout(()=>{if(del.isConnected){del.dataset.sure='';del.textContent='Delete';del.className='gh sm'}},3000);return}
+    S.payrolls=S.payrolls.filter(p=>p.id!==del.dataset.del);save();renderPay()}};
+for(const id of ['goal','sal','start'])$(id).onchange=()=>{S.settings.goal=Math.min(100,Math.max(0,parseFloat($('goal').value)||0))/100;S.settings.salary=Math.max(0,parseFloat($('sal').value)||0);S.settings.start=$('start').value||S.settings.start;save();ppv();renderPay()};
+
+function axis(W,H,L,Rt,T,B,min,max,fmt){const y=v=>T+(H-T-B)*(1-(v-min)/(max-min));let g='';for(let k=0;k<=3;k++){const v=min+(max-min)*k/3,yy=y(v);g+=`<line x1="${L}" x2="${W-Rt}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-5}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--mut)">${esc(fmt(v))}</text>`}return{y,g}}
+const kfmt=v=>Math.abs(v)>=1000?'₱'+Math.round(v/1000)+'k':'₱'+Math.round(v);
+function line(svg,pts,fmt,afmt,goal){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="var(--mut)">Appears after your first payroll</text>`;return}
+  const L=44,Rt=10,T=16,B=24;let max=Math.max(...pts.map(p=>p.v),goal??0),min=Math.min(0,...pts.map(p=>p.v));if(max===min)max=min+1;max*=1.12;
+  const {y,g}=axis(W,H,L,Rt,T,B,min,max,afmt),x=i=>pts.length===1?(L+W-Rt)/2:L+i*(W-L-Rt)/(pts.length-1);
+  const path=pts.map((p,i)=>`${i?'L':'M'}${x(i)},${y(p.v)}`).join('');const st=Math.ceil(pts.length/(W<520?3:6));
+  const gl=goal!=null?`<line x1="${L}" x2="${W-Rt}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--good)" stroke-dasharray="5 4"/><text x="${W-Rt}" y="${y(goal)-4}" text-anchor="end" font-size="10" fill="var(--good)">Goal ${esc(afmt(goal))}</text>`:'';
+  const lp=pts[pts.length-1];
+  svg.innerHTML=g+gl+`<path d="${path}" fill="none" stroke="var(--mag)" stroke-width="2.5"/>`+pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="var(--mag)"><title>${esc(p.l+': '+fmt(p.v))}</title></circle>`+((i%st===0||i===pts.length-1)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(p.l)}</text>`:'')).join('')+`<text x="${Math.min(x(pts.length-1),W-Rt)}" y="${y(lp.v)-9}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${esc(fmt(lp.v))}</text>`}
+function bars(svg,items,empty){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;if(!items.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="var(--mut)">${esc(empty)}</text>`;return}
+  const L=44,Rt=8,T=18,B=24,max=Math.max(1,...items.map(i=>i.parts.reduce((a,p)=>a+Math.max(0,p.v),0)))*1.15;const {y,g}=axis(W,H,L,Rt,T,B,0,max,kfmt);
+  const slot=(W-L-Rt)/items.length,bw=Math.min(40,slot*.6),st=Math.ceil(items.length/(W<520?4:10));
+  svg.innerHTML=g+items.map((it,i)=>{const cx=L+slot*i+slot/2;let acc=0;return it.parts.map(p=>{const v=Math.max(0,p.v),y1=y(acc+v),y0=y(acc);acc+=v;return `<rect x="${cx-bw/2}" y="${y1}" width="${bw}" height="${y0-y1}" fill="${p.c}"><title>${esc(it.l+' '+p.n+': '+peso(p.v))}</title></rect>`}).join('')+((i%st===0||i===items.length-1)?`<text x="${cx}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(it.l)}</text>`:'')}).join('')}
+
+function renderPay(){
+  const c=comp(),last=c[c.length-1]||{R:0,E:0,S:0},R=last.R,E=last.E,Sv=last.S,rate=R?Sv/R:NaN,g=S.settings.goal;
+  const months=Math.max(1,(Date.now()-new Date(S.settings.start+'T00:00').getTime())/(30.44*864e5)),avg=E/months;
+  $('pRate').textContent=R?pct(rate):'–';
+  $('pNote').textContent=R?(rate>=g?`Above your ${Math.round(g*100)}% goal: you keep ₱${(rate*100).toFixed(2)} of every ₱100 you receive.`:`Below your ${Math.round(g*100)}% goal. Saving ${peso(g*R-Sv)} more would reach it.`):'Log your first payroll below. Tip: add your totals so far as one "Opening balance" payroll.';
+  $('pR').textContent=peso(R);$('pE').textContent=peso(E);$('pS').textContent=peso(Sv);$('pER').textContent=R?pct(E/R):'–';$('pSE').textContent=E?pct(Sv/E):'–';$('pAvg').textContent=peso(avg);
+  const t3=avg*3,t6=avg*6;$('t3').textContent=peso(t3);$('t6').textContent=peso(t6);
+  $('m3').style.width=(t3?Math.min(100,Sv/t3*100):0)+'%';$('m6').style.width=(t6?Math.min(100,Sv/t6*100):0)+'%';
+  $('n3').textContent=t3?(Sv>=t3?'Reached':`${Math.round(Sv/t3*100)}% · ${peso(t3-Sv)} to go`):'';$('n6').textContent=t6?(Sv>=t6?'Reached':`${Math.round(Sv/t6*100)}% · ${peso(t6-Sv)} to go`):'';
+  $('goal').value=Math.round(g*100);$('sal').value=S.settings.salary;$('start').value=S.settings.start;
+  $('salN').textContent=S.settings.salary?`Per payroll (5th and 20th): ${peso(S.settings.salary/2)}, Actual average so far: ${peso(R/months)} a month. Standard goal: save at least 20%.`:'';
+  $('ptb').innerHTML=c.length?[...c].reverse().map(x=>`<tr><td>${esc(fmtD(x.date))}${x.note?`<br><small style="color:var(--mut)">${esc(x.note)}</small>`:''}</td><td class="num">${esc(peso(x.received))}</td><td class="num">${esc(peso(x.expenses))}</td><td class="num">${esc(peso(x.saved))}</td><td class="num">${esc(pct(x.rate))}</td><td class="num">${esc(peso(x.R))}</td><td class="num">${esc(peso(x.E))}</td><td class="num">${esc(peso(x.S))}</td><td class="num">${esc(pct(x.orate))}</td><td class="num"><button class="gh sm" data-ed="${esc(x.id)}">Edit</button> <button class="gh sm" data-del="${esc(x.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="10" class="empty">No payrolls yet.</td></tr>';
+  const sv=Math.max(0,Sv),tot=sv+E;
+  $('split').innerHTML=tot?`<div style="width:${E/tot*100}%;background:var(--blue)"></div><div style="width:${sv/tot*100}%;background:var(--mag)"></div>`:'<div style="flex:1;background:var(--bg)"></div>';
+  $('splitT').innerHTML=tot?`<b style="color:var(--blue)">Expenses</b> ${esc(peso(E))} (${esc(pct(E/R))}) · <b style="color:var(--mag)">Savings</b> ${esc(peso(Sv))} (${esc(pct(Sv/R))})`:'';
+  const reg=c.filter(x=>!/opening/i.test(x.note||''));const rt=reg.reduce((a,x)=>a+x.received,0);
+  $('recT').textContent=reg.length?`Total ${peso(rt)} · average ${peso(rt/reg.length)} per payroll (opening balance not shown)`:'';
+  drawPay();
+}
+function drawPay(){if($('v-pay').hidden)return;const c=comp(),reg=c.filter(x=>!/opening/i.test(x.note||''));
+  line($('c1'),c.map(x=>({l:lab(x.date),v:x.S})),peso,kfmt);
+  line($('c2'),c.filter(x=>x.R).map(x=>({l:lab(x.date),v:x.orate})),pct,v=>Math.round(v*100)+'%',S.settings.goal);
+  bars($('c3'),reg.map(x=>({l:lab(x.date),parts:[{n:'expenses',v:x.expenses,c:'var(--blue)'},{n:'saved',v:x.saved,c:'var(--mag)'}]})),'Bars appear for each payroll you log');
+  bars($('c4'),reg.map(x=>({l:lab(x.date),parts:[{n:'received',v:x.received,c:'var(--teal)'}]})),'Bars appear for each payroll you log');}
+
+// ---------- daily ----------
+let etype='out',view=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})();
+function setT(t){etype=t;$('tOut').setAttribute('aria-pressed',t==='out');$('tIn').setAttribute('aria-pressed',t==='in');$('ec').innerHTML=CATS[t].map(c=>`<option>${c}</option>`).join('');$('esave').textContent=t==='out'?'Add expense':'Add income'}
+$('tOut').onclick=()=>setT('out');$('tIn').onclick=()=>setT('in');
+$('mprev').onclick=()=>{view.m--;if(view.m<0){view.m=11;view.y--}renderExp()};$('mnext').onclick=()=>{view.m++;if(view.m>11){view.m=0;view.y++}renderExp()};
+$('ef').onsubmit=ev=>{ev.preventDefault();const a=Math.round(parseFloat($('ea').value)*100)/100;if(!(a>0))return;
+  S.entries.push({id:uid(),type:etype,amount:a,cat:$('ec').value,date:$('ed').value||today(),note:$('en').value.trim(),created:Date.now()});save();
+  const[y,m]=($('ed').value||today()).split('-').map(Number);view={y,m:m-1};$('ea').value='';$('en').value='';renderExp()};
+$('elist').onclick=ev=>{const b=ev.target.closest('[data-del]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete';b.className='go sm';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.className='gh sm'}},3000);return}
+  S.entries=S.entries.filter(e=>e.id!==b.dataset.del);save();renderExp()};
+function renderExp(){
+  const k=`${view.y}-${pad(view.m+1)}`;$('mlab').textContent=`${MN[view.m]} ${view.y}`;
+  const mo=S.entries.filter(e=>e.date.slice(0,7)===k).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+  let i=0,o=0;for(const e of mo){if(e.type==='in')i+=e.amount;else o+=e.amount}
+  $('eIn').textContent=peso(i);$('eOut').textContent=peso(o);$('eRem').textContent=peso(i-o);
+  $('eMet').style.width=(i?Math.min(100,o/i*100):0)+'%';$('eNote').textContent=i?`You've used ${Math.round(o/i*100)}% of this month's income.`:'Add your salary as income to see how much is left.';
+  const bc={};for(const e of mo)if(e.type==='out')bc[e.cat]=(bc[e.cat]||0)+e.amount;const cs=Object.entries(bc).sort((a,b)=>b[1]-a[1]),mx=cs[0]?.[1]||1;
+  $('ecat').innerHTML=cs.length?cs.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><i style="width:${v/mx*100}%"></i></div><span class="num">${esc(peso(v))}</span></div>`).join(''):'<p class="empty">No expenses this month yet.</p>';
+  $('elist').innerHTML=mo.length?mo.map(e=>`<div class="item"><div>${esc(e.cat)}<small>${esc(lab(e.date))}${e.note?' · '+esc(e.note):''}</small></div><span class="num ${e.type==='in'?'in-c':'out-c'}">${e.type==='in'?'+':'−'}${esc(peso(e.amount))}</span><button class="gh sm" data-del="${esc(e.id)}" aria-label="Delete entry">×</button></div>`).join(''):'<p class="empty">No entries this month.</p>';
+}
+
+// ---------- backup ----------
+$('bk').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`sweldo-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);alertMsg('Backup downloaded. Keep it in Files or iCloud Drive.')};
+$('rs').onchange=async()=>{const f=$('rs').files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!Array.isArray(p.payrolls)||!Array.isArray(p.entries))throw 0;S={payrolls:p.payrolls,entries:p.entries,settings:{...S.settings,...(p.settings||{})}};migrate();save();alertMsg(`Restored ${p.payrolls.length} payrolls and ${p.entries.length} entries.`);renderAll()}catch(e){alertMsg('That file is not a Sweldo Tracker backup.')}$('rs').value=''};
+
+function renderAll(){renderPay();renderExp()}
+const ro=new ResizeObserver(()=>drawPay());for(const id of ['c1','c2','c3','c4'])ro.observe($(id));
+migrate();save();$('ed').value=today();setT('out');resetPF();
+let t='pay';try{t=localStorage.getItem(KEY+'-tab')||'pay'}catch(e){}show(views[t]?t:'pay');
+}
+</script>
+</body>
+</html>
